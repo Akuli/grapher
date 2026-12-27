@@ -145,6 +145,10 @@ define([], function() {
     }
   }
 
+  function powerJs(base, exponent) {
+    return 'Math.pow((' + base + '), (' + exponent + '))';
+  }
+
   // parsed math is returned as JS code
   class Parser {
     constructor(tokenGenerator, constantHandler) {
@@ -194,6 +198,12 @@ define([], function() {
           throw new Error("wut? nargs < 1 of function " + functionToken.value);
         }
 
+        let exponent = null;
+        if (this.iter.comingUp({ type: 'operator', value: '^' })) {
+          this.iter.nextToken({ type: 'operator', value: '^' });
+          exponent = this.parseExpressionWithoutBinaryOperators();
+        }
+
         this.iter.nextToken({ type: 'operator', value: '(' });
         const args = [this.parseExpression()];
         for (let i=1; i < functionInfo.nargs; i++) {
@@ -202,7 +212,8 @@ define([], function() {
         }
         this.iter.nextToken({ type: 'operator', value: ')' });
 
-        return functionInfo.createJs(...args.map(arg => '(' + arg + ')'));
+        const call = functionInfo.createJs(...args.map(arg => '(' + arg + ')'));
+        return exponent === null ? call : powerJs(call, exponent);
       }
 
       if (this.iter.comingUp({ type: 'operator', value: '(' })) {
@@ -281,7 +292,7 @@ define([], function() {
 
           let jsCode;
           if (op === '^') {
-            jsCode = 'Math.pow((' + lhs + '), (' + rhs + '))';
+            jsCode = powerJs(lhs, rhs);
           } else {
             jsCode = '(' + lhs + ')' + op + '(' + rhs + ')';
           }
