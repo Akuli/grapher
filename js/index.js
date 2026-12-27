@@ -87,7 +87,7 @@
 
       let nextGraphNumber = 1;
 
-      function addGraph() {
+      function addGraph(equation = 'y=x^2', color = null) {
         const graphNumber = nextGraphNumber++;
 
         const settingsDiv = document.createElement('div');
@@ -101,8 +101,12 @@
         colorInput.classList.add('graph-color');
         colorInput.type = 'color';
         // first is blue for consistency, rest are random
-        colorInput.value = graphNumber === 1 ? '#0000ff' : generateColor();
+        colorInput.value = color || (graphNumber === 1 ? '#0000ff' : generateColor());
         colorInput.addEventListener('input', drawEverything);
+
+        const duplicateButton = document.createElement('button');
+        duplicateButton.textContent = "Duplicate";
+        duplicateButton.classList.add('duplicate-graph');
 
         const removeButton = document.createElement('button');
         removeButton.textContent = "\u2716";
@@ -110,13 +114,14 @@
 
         settingsDiv.appendChild(title);
         settingsDiv.appendChild(colorInput);
+        settingsDiv.appendChild(duplicateButton);
         settingsDiv.appendChild(removeButton);
         settingsDiv.appendChild(document.createElement('br'));
 
         const equationInput = document.createElement('input');
         equationInput.classList.add('equation-input');
         equationInput.type = 'text';
-        equationInput.value = 'y=x^2';
+        equationInput.value = equation;
         settingsDiv.appendChild(equationInput);
 
         // without this, pressing enter closes the graph
@@ -135,6 +140,10 @@
         drawCallbacks.push(drawCallback);
         drawEverything();
 
+        duplicateButton.addEventListener('click', () => {
+          addGraph(equationInput.value, colorInput.value);
+        });
+
         removeButton.addEventListener('click', () => {
           drawCallbacks.splice(drawCallbacks.indexOf(drawCallback), 1);
           settingsDiv.parentNode.removeChild(settingsDiv);
@@ -142,7 +151,7 @@
         });
       }
 
-      document.getElementById('add-graph-button').addEventListener('click', addGraph);
+      document.getElementById('add-graph-button').addEventListener('click', () => addGraph());
       addGraph();
 
       const dragAndDrop = new DragAndDrop(canvas);
