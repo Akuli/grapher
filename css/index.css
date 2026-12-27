@@ -49,7 +49,7 @@ h4.graph-title {
     display: inline-block;
 }
 
-input.graph-color {
+input.graph-color, button.duplicate-graph {
     margin-left: 1em;
 }
 
