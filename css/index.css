@@ -61,3 +61,10 @@ button.remove-graph {
 #add-graph-button {
     margin: 10px;
 }
+
+footer {
+    position: fixed;
+    right: 0.5em;
+    bottom: 0.5em;
+    font-size: 0.8em;
+}
